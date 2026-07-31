@@ -62,7 +62,6 @@ señala dónde se ve la restricción `unique` y el `length` de 120.
 ![Inserción de datos](docs/evidencias/fase2-datos-sembrados.png)
 
 
-```
 
 **2.3** ¿Por qué usaste `BigDecimal` y no `double` para `precio_usd`? Relaciónalo con el
 tipo que generó Hibernate en PostgreSQL.
@@ -81,26 +80,38 @@ lo fuera? (piensa en la restricción `unique` de `nombre_producto`)
 **3.1** ¿Por qué tienes **dos** clases (`ProductoEntity` y `Producto`) en lugar de una?
 ¿Qué te impide hacer inmutable directamente la entidad de Hibernate?
 
->
+>Hibernate necesita materializar objetos por reflexión: exige un constructor vacío y, para actualizar los campos de una fila ya cargada, setters (o acceso directo a campos). Eso es intrínsecamente mutable. Producto es mi modelo de dominio, sin esas ataduras del ORM, así que sí puede ser 100% inmutable (final, sin setters, con copias defensivas). Separarlas evita que la necesidad técnica de Hibernate contamine las garantías de mi dominio.
 
 **3.2** Escribe el código exacto de **tus dos** copias defensivas e indica en qué línea
 está cada una.
 
-```java
+// Copia defensiva de ENTRADA — constructor de Producto.java
+this.correosNotificacion = new ArrayList<>(correosNotificacion);
+![Copia defensiva de entrada](docs/evidencias/fase3_copiadefensiva_entrada.png)
+// Copia defensiva de SALIDA — getCorreosNotificacion() de Producto.java
+return Collections.unmodifiableList(new ArrayList<>(correosNotificacion));
+![Copia defensiva de salida](docs/evidencias/fase3_copiadefensiva_salida.png)
 
-```
 
 **3.3** ¿Por qué la copia defensiva **solo en el getter** no sería suficiente? Describe
 el ataque concreto que quedaría abierto sobre **tu** clase.
 
->
+>Si el constructor directamente guarda la referencia que recibe (sin copiarla), quien me pasó la lista original seguiría teniendo esa misma referencia y podría modificarla después de crear el Producto (correos.add("intruso@mail.com")), alterando el estado interno del objeto sin pasar nunca por ningún setter. Mi prueba constructor_alMutarLaListaOriginalDespuesDeConstruir_noDebeAfectarAlProducto  comprueba que ese ataque no funciona.
 
 **3.4** ¿Cómo implementaste `A_MAYUSCULAS` para no mutar el `Producto` recibido?
 
-```java
+```
+public static final Function<Producto, Producto> A_MAYUSCULAS = producto ->
+        new Producto(
+                producto.getId(),
+                producto.getNombre() == null ? null : producto.getNombre().toUpperCase(),
+                producto.getCategoria(),
+                producto.getPrecioUsd(),
+                producto.getCorreosNotificacion()
+        );
 
 ```
-
+>Como Producto es inmutable, "cambiarlo" es imposible, por eso la función no modifica nada, construye un Producto nuevo con el nombre en mayúsculas y lo devuelve. Esa es la base de la programación funcional: transformar, no mutar.
 ---
 
 ## Fase 4 — Servicio reactivo y aislamiento del bloqueo
