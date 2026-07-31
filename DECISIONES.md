@@ -17,10 +17,10 @@
 
 ## Datos
 
-- **Nombre:**
-- **Cédula:**
-- **NN (dos últimos dígitos):**
-- **Categoría asignada (según el último dígito):**
+- **Nombre:**Caterine Rocio Muzo Samueza
+- **Cédula:**1720199437
+- **NN (dos últimos dígitos):**37
+- **Categoría asignada (según el último dígito):** Flores (ultimo digito 7)
 
 ---
 
@@ -28,23 +28,24 @@
 
 **1.1** ¿Qué archivo activa el perfil `prod` y qué línea exacta lo hace?
 
->
+>En src/main/resources/application.properties, la línea spring.profiles.active=prod activa el perfil prod, que carga application-prod.properties con mi puerto (8137), la conexión a PostgreSQL y la configuración de LangChain4j.
 
 **1.2** Pega la línea del log de arranque donde se ve tu puerto y el perfil activo.
 
-```
+2026-07-31T13:02:56.249-05:00  INFO 4840 --- [agrosmart] [           main] e.e.espe.agrosmart.AgrosmartApplication  : The following 1 profile is active: "prod"
+![Arranque con perfil prod](docs/evidencias/fase1_arranque-prod.png)
 
-```
-
+2026-07-31T13:03:00.780-05:00  INFO 4840 --- [agrosmart] [           main] o.s.b.web.embedded.netty.NettyWebServer  : Netty started on port 8137 (http)
+![Arranque con puerto 8137](docs/evidencias/fase1_arranque-prod2.png)
 **1.3** ¿Qué habría pasado si dejabas `ddl-auto=create-drop` en lugar de `update`?
 Responde pensando en tus datos sembrados.
 
->
+>Con create-drop, Hibernate borraría la tabla tbl_productos_base_37 al apagar la aplicación y la recrearía vacía en cada arranque, así que mi DataSeeder volvería a insertar los 5 productos cada vez (nunca entraría al if (repository.count() == 0) con datos previos, porque no existe o nunca hay datos previos). Con update, la tabla persiste entre reinicios y la siembra idempotente evita duplicados.
 
 **1.4** ¿Levantaste PostgreSQL con `compose.yaml` (Opción A) o con una instalación local
 (Opción B)? ¿Qué ventaja tiene la que elegiste?
 
->
+>Utilice la Opción B (PostgreSQL instalado localmente en mi laptop), porque ya lo tenía instalado y no dependo de que Docker Desktop esté corriendo. La contrapartida es que declaro manualmente spring.datasource.url/username/password en application-prod.properties en lugar de que Docker Compose Support las inyecte solo.
 
 ---
 
