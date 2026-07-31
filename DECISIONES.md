@@ -52,24 +52,26 @@ Responde pensando en tus datos sembrados.
 
 **2.1** ¿Cuál es el nombre exacto de tu tabla y de dónde salió ese nombre?
 
->
+>Mi tabla se nombra así: tbl_productos_base_37. Sale de tbl_productos_base_ + los dos últimos dígitos de mi cédula (NN = 37), tal como está mapeado en @Table(name = "tbl_productos_base_37") en ProductoEntity.
 
 **2.2** Pega la salida de `psql -d agrosmart_db -c "\d tbl_productos_base_NN"` y
 señala dónde se ve la restricción `unique` y el `length` de 120.
 
-```
+![Estructura de tabla-UNIQUE CONSTRAINT](docs/evidencias/fase2-estructura-tabla.png)
+![Inserción de datos](docs/evidencias/fase2-datos-sembrados.png)
+
 
 ```
 
 **2.3** ¿Por qué usaste `BigDecimal` y no `double` para `precio_usd`? Relaciónalo con el
 tipo que generó Hibernate en PostgreSQL.
 
->
+>Porque double usa representación binaria de punto flotante y puede introducir errores de redondeo en cálculos monetarios. BigDecimal con precision=10, scale=2 en @Column representa el valor de forma exacta y Hibernate lo mapea a numeric(10,2) en PostgreSQL, el tipo correcto para dinero.
 
 **2.4** ¿Cómo hiciste idempotente tu siembra y qué pasaría en el segundo arranque si no
 lo fuera? (piensa en la restricción `unique` de `nombre_producto`)
 
->
+>En DataSeeder.run, envuelvo todos los repository.save() en if (repository.count() == 0) {  }. Si no fuera idempotente, en el segundo arranque intentaría volver a insertar "Rosas de exportación", "Claveles premium", etc., y chocaría con la restricción unique de nombre_producto, lanzando duplicate key value violates unique constraint.
 
 ---
 
