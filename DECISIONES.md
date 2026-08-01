@@ -248,20 +248,49 @@ de copia defensiva?
 **8.1** Pega tu `git log --oneline --graph --all`.
 
 ```
-
+PS C:\Users\PC-CATY\Documents\ESPE\6_7 SEMESTRE_2026\PROGRAMACION_AVANZADA\agrosmart-final-muzo> git log --oneline --graph --all
+* e118267 (HEAD -> feature/pruebas, origin/feature/pruebas) test: agrega pruebas del modelo, logica funcional, flujo reactivo e ia
+* d0648a3 (origin/feature/api-reactiva, feature/api-reactiva) feat: expone endpoints reactivos y de publicidad; fix: corrige placeholders del prompt de IA
+* a159a0a (origin/feature/ia-langchain4j, feature/ia-langchain4j) feat: integra langchain4j para publicidad de productos
+* 29eb0c1 (origin/feature/servicio-reactivo, feature/servicio-reactivo) feat: implementa servicio reactivo con boundedElastic y operadores
+* 02560e9 (origin/feature/modelo-inmutable, feature/modelo-inmutable) feat: agrega modelo inmutable de producto y logica funcional
+* 8a020b4 (origin/feature/persistencia-jpa, feature/persistencia-jpa) feat: agrega entidad jpa de productos y siembra de datos
+| * 3204d4d (origin/main, origin/HEAD, main) revert: configura perfil prod con postgresql y puerto propio, evidencia de arranque
+|/  
+* baecef9 (origin/feature/config-perfiles, feature/config-perfiles) chore: configura perfil prod con postgresql y puerto propio, evidencia de arranque
+* 449af4c chore: inicializa proyecto agrosmart con webflux, jpa y langchain4j
+* 92d2d16 chore:regitra identidad del examen
+:...skipping...
+* e118267 (HEAD -> feature/pruebas, origin/feature/pruebas) test: agrega pruebas del modelo, logica funcional, flujo reactivo e ia
+* d0648a3 (origin/feature/api-reactiva, feature/api-reactiva) feat: expone endpoints reactivos y de publicidad; fix: corrige placeholders del prompt de IA
+* a159a0a (origin/feature/ia-langchain4j, feature/ia-langchain4j) feat: integra langchain4j para publicidad de productos
+* 29eb0c1 (origin/feature/servicio-reactivo, feature/servicio-reactivo) feat: implementa servicio reactivo con boundedElastic y operadores
+* 02560e9 (origin/feature/modelo-inmutable, feature/modelo-inmutable) feat: agrega modelo inmutable de producto y logica funcional
+* 8a020b4 (origin/feature/persistencia-jpa, feature/persistencia-jpa) feat: agrega entidad jpa de productos y siembra de datos
+| * 3204d4d (origin/main, origin/HEAD, main) revert: configura perfil prod con postgresql y puerto propio, evidencia de arranque
+|/  
+* baecef9 (origin/feature/config-perfiles, feature/config-perfiles) chore: configura perfil prod con postgresql y puerto propio, evidencia de arranque
+* 449af4c chore: inicializa proyecto agrosmart con webflux, jpa y langchain4j
+* 92d2d16 chore:regitra identidad del examen
+* 74ed913 Initial commit
 ```
 
 **8.2** ¿Qué fase te tomó más tiempo del previsto y por qué?
 
->
+>Fue la fase 1 y 2, mas allá del contenido, fue la demora por no trabajar por ramas y permanecer en main. No supe como revertir siendo que la intruccion del examen era no hacer git push --force, entonces preferí dejarlo asi y seguir con las demas fases. Para las demas fases fui mas cuidadosa de en donde estaba trabajando, y mas las consultas, la propia documentación del readme.md todas las fases fueron bien,aunue en general todas me tomaron tiempo.
 
 **8.3** Si tuvieras 30 minutos más, ¿qué mejorarías **primero** de tu entrega y por qué
 esa y no otra?
 
->
+>Podría ser: 
+> Existe validación solo en tiempo de lectura, no de escritura
+IS_VALID filtra productos inválidos al leerlos, pero el DataSeeder/ProductoEntity permite insertar precio=0 o correos vacíos sin ninguna restricción a nivel de BD ni de Bean Validation (@Positive, @NotEmpty). Ahora mismo un producto "inválido" vive tranquilamente en la tabla; solo se filtra después. Con más tiempo, agregaría validación en el punto de entrada.
+> 
+>No hay nada de seguridad/autenticación
+Cualquiera con la URL puede pegarle a todos los endpoints, incluido el que gasta cuota de la API de IA. Con más tiempo, algo como una API key propia o rate-limiting por IP.
 
 **8.4** Declara honestamente qué herramientas consultaste durante el examen
 (documentación, apuntes, asistentes de IA) y para qué. **Esta declaración no descuenta
 puntaje**; su omisión o falsedad sí constituye falta de honestidad académica.
 
->
+>Las herramientas que utilice fueron, la propia documentacion del readme, tambien la documentacion web de Srping Boot y como asistentes de IA, se usó: Claude, Gemini y Chat gpt. Debia tener explicación del código que hiba haciendo y a la vez la IA ayuda a corregir y explicar, es notable el uso de varias IAs para complementar tanto el codigo como la explicación, el uso de IA es más por cuestión de tiempo, pues tiene la capacidad de ser rápida.Además las explicaciones de los asistentes de IA me permitio colocar alguno comentarios dentro del código.
