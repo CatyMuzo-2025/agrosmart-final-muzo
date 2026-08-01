@@ -191,9 +191,7 @@ consulta a base de datos?
 **5.5** Si tu proveedor devolvió un error durante el examen, pega el mensaje real y la
 respuesta que produjo tu `onErrorResume`.
 
-```
-
-```
+>En mi ejecución,el proveedor respondió correctamente sin errores, no se activó onErrorResume. La llamada a /api/agrosmart/publicidad?producto=Rosas de exportación&audiencia=floristerias premium devolvió el anuncio generado por el modelo (ver captura en docs/evidencias/fase6_curls.png). Si el proveedor hubiera fallado (por ejemplo, timeout o 429 por la api-key demo compartida entre estudiantes), mi onErrorResume habría devuelto: "Publicidad no disponible en este momento (NombreDeLaExcepcion)", evitando que el endpoint propague el error al cliente.
 
 ---
 
@@ -220,29 +218,29 @@ respuesta que produjo tu `onErrorResume`.
 
 **7.1** Pega la salida real de tus pruebas (`./mvnw test` o `./gradlew test`).
 
-```
+![Evidencia de Test](docs/evidencias/fase7_test%20(pruebas_unitarias).png)
 
-```
+
 
 **7.2** ¿Cuántos productos espera tu `expectNextCount(...)` y por qué ese número
 concreto? Relaciónalo con tu semilla.
 
->
+>Espero expectNextCount(3). La siembra ( de la fase 2.3) es fija para todos (nuestro NRC): 3 productos válidos y 2 inválidos, sin importar la categoría de cada quien. Como IS_VALID descarta los 2 inválidos, el flujo final siempre emite 3 elementos.
 
 **7.3** ¿Por qué mockeaste `ProductoRepository` en lugar de dejar que la prueba consulte
 PostgreSQL?
 
->
+>Para que la prueba sea rápida, determinista y no dependa de que PostgreSQL esté corriendo ni de que la tabla tbl_productos_base_37 tenga exactamente esos datos. Con Mockito.mock(ProductoRepository.class) controlo exactamente qué devuelve findAll()/findById(), aislando la prueba de la infraestructura externa.
 
 **7.4** ¿Qué demuestra `assertNotSame` que `assertEquals` **no** demuestra en tu prueba
 de copia defensiva?
 
->
+>assertEquals solo compara contenido (¿tienen los mismos elementos?), así que pasaría igual aunque getCorreosNotificacion() devolviera la referencia original. assertNotSame compara identidad de objeto (¿son la misma referencia en memoria?): demuestra que el getter realmente devolvió una copia nueva y no la lista interna, que es justo la garantía que quiero probar.
 
 **7.5** ¿Por qué una prueba de un `Flux` que no llama a `verifyComplete()` (o a
 `verify()`) no está probando nada?
 
->
+>Un Flux/Mono es lazy entonces no ejecuta nada hasta que alguien se suscribe. StepVerifier.create(flujo) arma las expectativas pero no dispara la suscripción por sí solo, verifyComplete()/verify() es lo que efectivamente se suscribe y bloquea el hilo de la prueba hasta comprobar que todas las señales esperadas ocurrieron. Sin esa llamada final, el flujo nunca se ejecuta y la prueba pasa sin haber comprobado nada real.
 
 ---
 
