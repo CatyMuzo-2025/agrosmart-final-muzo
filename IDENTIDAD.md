@@ -52,10 +52,10 @@ se busca en una tabla.
 > incógnito antes de cerrar la entrega — si no abre sin tu sesión iniciada, equivale a no
 > haberlo entregado y C8 se califica en nivel 1.
 
-- **Enlace al video (5 min, cámara + pantalla):**
-- **Plataforma:**                  <!-- Drive institucional / OneDrive / YouTube no listado -->
-- **Acceso verificado en incógnito:**   ☐ Sí
-- **Duración real:**
+- **Enlace al video (5 min, cámara + pantalla):**https://drive.google.com/drive/folders/1nvmE3T7Zc-mIRdMOIUE_eQljH-1E7hXt?usp=sharing
+- **Plataforma:**   Drive Institucional              <!-- Drive institucional / OneDrive / YouTube no listado -->
+- **Acceso verificado en incógnito:** Sí
+- **Duración real:** 7:10 min
 
 ---
 
@@ -65,4 +65,4 @@ Declaro que este repositorio es de mi autoría individual, que sustentaré oralm
 decisión de diseño que contiene, y que el historial de commits refleja fielmente el
 proceso de desarrollo que realicé.
 
-**Firma (nombre completo):**
+**Firma (nombre completo):**Caterine Rocio Muzo Samueza
