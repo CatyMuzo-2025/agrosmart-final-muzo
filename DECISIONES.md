@@ -117,7 +117,17 @@ public static final Function<Producto, Producto> A_MAYUSCULAS = producto ->
 
 **4.1** Pega tu método `obtenerProductosComercializables()` completo.
 
-```java
+```
+public Flux<Producto> obtenerProductosComercializables() {
+    return Mono.fromCallable(repository::findAll)
+            .subscribeOn(Schedulers.boundedElastic())
+            .flatMapMany(Flux::fromIterable)
+            .map(ProductoMapper::toDominio)
+            .map(ProductoFilters.A_MAYUSCULAS)
+            .filter(ProductoFilters.IS_VALID)
+            .doOnNext(ProductoFilters.LOG_PRODUCTO)
+            .defaultIfEmpty(PRODUCTO_GENERICO);
+}
 
 ```
 
@@ -125,22 +135,22 @@ public static final Function<Producto, Producto> A_MAYUSCULAS = producto ->
 `.subscribeOn(Schedulers.boundedElastic())` de ese método? Si lo probaste, indica qué
 hilo aparecía en el log antes y después.
 
->
+>Sin subscribeOn(boundedElastic), repository.findAll() se ejecuta en el hilo que arma la suscripción, que en un endpoint WebFlux es uno de los pocos hilos reactor-http-nio-N del event loop de Netty. Como findAll() bloquea (JDBC abre conexión y espera a PostgreSQL), ese hilo del event loop queda ocupado y no puede atender ninguna otra petición mientras dura la consulta.
 
 **4.3** ¿Por qué `Mono.fromCallable(...)` y no `Mono.just(repository.findAll())`?
 (pista: cuándo se ejecuta cada uno)
 
->
+>Mono.just(x) evalúa x de forma inmediata, en el momento en que se construye la cadena, es decir, repository.findAll() se ejecutaría ya, antes de suscribirse y antes de que subscribeOn tenga oportunidad de mover la ejecución a otro hilo. Mono.fromCallable(...) difiere la llamada: el Callable solo se invoca cuando alguien se suscribe, momento en el que subscribeOn(boundedElastic()) ya está en efecto y la llamada bloqueante corre en el hilo correcto.
 
 **4.4** En **tu** código, ¿dónde usaste `defaultIfEmpty` y dónde `switchIfEmpty`, y por
 qué no son intercambiables en esos dos lugares?
 
->
+>Use defaultIfEmpty(PRODUCTO_GENERICO) en obtenerProductosComercializables(): si tras el filter no queda ningún producto válido, el flujo emite un producto genérico como valor de reemplazo y continúa normalmente (no es un error, simplemente no hay comercializables). Use switchIfEmpty(Mono.error(new ProductoNoEncontradoException(id))) en buscarPorId(id): aquí un resultado vacío sí es un error de negocio (el id no existe), así que en vez de un valor de reemplazo cambio a un publisher que termina en error. El defaultIfEmpty solo puede emitir un valor fijo, no puede señalar un error, por eso no sirve para el caso de buscarPorId.
 
 **4.5** ¿Por qué `doOnNext` no sirve para transformar el elemento, si aparentemente
 "recibe" el producto?
 
->
+>doOnNext es un side-effect hook (efecto lateral): recibe cada elemento para que yo mire (en mi caso, ProductoFilters.LOG_PRODUCTO imprime id y nombre), pero su firma es Consumer<T>, que no devuelve nada. El elemento que sigue fluyendo por la cadena es exactamente el mismo objeto que entró; doOnNext no puede sustituirlo por otro. Para transformar necesito map, cuya firma es Function<T,R> y sí devuelve el nuevo valor que continúa el flujo.
 
 ---
 
