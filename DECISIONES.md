@@ -164,10 +164,11 @@ qué no son intercambiables en esos dos lugares?
 public interface AgroSmartAIService {
 
     @UserMessage("""
-            Regala flores que emocionan y convierten cualquier momento en un recuerdo inolvidable. \
-            {{flores}} dirigido a {{personas especiales}}.""")
-    String generarPublicidad(@V("flores") String producto,
-                             @V("personas especiales") String audiencia);
+            Redacta una frase publicitaria de máximo 100 caracteres que invite \
+            a regalar {{producto}} y convertir el momento en un recuerdo inolvidable, \
+            dirigido a {{audiencia}}.""")
+    String generarPublicidad(@V("producto") String producto,
+                             @V("audiencia") String audiencia);
 }
 
 ```
@@ -200,18 +201,18 @@ respuesta que produjo tu `onErrorResume`.
 
 **6.1** Pega la salida real de tus cuatro `curl`.
 
-```
 
-```
+![Evidencia de la terminal curl](docs/evidencias/fase6_curls.png)
+
 
 **6.2** ¿Cómo lograste que el id inexistente responda **404** y no 500?
 
->
+>ProductoNoEncontradoException está anotada con @ResponseStatus(HttpStatus.NOT_FOUND). Cuando buscarPorId termina en error con esa excepción (vía switchIfEmpty), WebFlux la detecta y traduce automáticamente la respuesta a HTTP 404, sin que yo tenga que capturarla manualmente en el controlador.
 
 **6.3** ¿Qué pasaría si tu controlador devolviera `List<Producto>` en lugar de
 `Flux<Producto>`? ¿Seguiría compilando? ¿Seguiría siendo no bloqueante?
 
->
+>Compilaría (siempre que en algún punto convirtiera el Flux a List, por ejemplo con .collectList().block()), pero ese block() es exactamente lo que el examen prohíbe: obligaría a esperar a que todo el flujo termine antes de poder armar la respuesta, bloqueando el hilo del event loop hasta tener la lista completa. Dejaría de ser no bloqueante y perdería la ventaja de WebFlux/Netty.
 
 ---
 

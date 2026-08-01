@@ -8,8 +8,9 @@ import dev.langchain4j.service.spring.AiService;
 public interface AgroSmartAIService {
 
     @UserMessage("""
-            Regala flores que emocionan y convierten cualquier momento en un recuerdo inolvidable. \
-            {{flores}} dirigido a {{personas especiales}}.""")
-    String generarPublicidad(@V("flores") String producto,
-                             @V("personas especiales") String audiencia);
+        Redacta una frase publicitaria de máximo 100 caracteres que invite \
+        a regalar {{producto}} y convertir el momento en un recuerdo inolvidable, \
+        dirigido a {{audiencia}}.""")
+    String generarPublicidad(@V("producto") String producto,
+                             @V("audiencia") String audiencia);
 }
