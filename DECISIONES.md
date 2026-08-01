@@ -160,23 +160,32 @@ qué no son intercambiables en esos dos lugares?
 **5.1** Pega tu interfaz `AgroSmartAIService` completa.
 
 ```java
+@AiService
+public interface AgroSmartAIService {
+
+    @UserMessage("""
+            Regala flores que emocionan y convierten cualquier momento en un recuerdo inolvidable. \
+            {{flores}} dirigido a {{personas especiales}}.""")
+    String generarPublicidad(@V("flores") String producto,
+                             @V("personas especiales") String audiencia);
+}
 
 ```
 
 **5.2** ¿Qué hace `@V("producto")` y qué pasaría si lo quitaras dejando solo el
 parámetro?
 
->
+>@V("producto") liga el parámetro Java producto con la variable {{producto}} que aparece dentro de la plantilla de @UserMessage. LangChain4j usa esa anotación para saber qué valor sustituir en cada {{...}} del prompt. Si la quitara, el framework no tendría forma de mapear el parámetro posicional al nombre de variable dentro del texto y la generación fallaría o dejaría el placeholder sin resolver.
 
 **5.3** ¿En qué archivo y con qué líneas configuraste el modelo? ¿Por qué **no** hizo
 falta declarar un `@Bean`?
 
->
+>En src/main/resources/application-prod.properties: langchain4j.open-ai.chat-model.api-key=demo, langchain4j.open-ai.chat-model.model-name=gpt-4o-mini y langchain4j.open-ai.chat-model.timeout=30s. No hizo falta un @Bean porque el starter langchain4j-open-ai-spring-boot-starter trae autoconfiguración de Spring Boot que lee esas propiedades y construye el ChatModel (y el proxy de AgroSmartAIService) automáticamente al arrancar el contexto.
 
 **5.4** ¿Por qué la llamada a la IA también necesita `boundedElastic`, si no es una
 consulta a base de datos?
 
->
+>Porque aiService.generarPublicidad(...) hace, por debajo, una llamada HTTP síncrona al proveedor del modelo de lenguaje: el hilo que la invoca queda bloqueado esperando la respuesta de la red, exactamente el mismo problema que con JDBC. Cualquier llamada bloqueante, sea a una base de datos o a una API HTTP síncrona, tiene que aislarse de event loop de Netty con subscribeOn(Schedulers.boundedElastic()).
 
 **5.5** Si tu proveedor devolvió un error durante el examen, pega el mensaje real y la
 respuesta que produjo tu `onErrorResume`.
